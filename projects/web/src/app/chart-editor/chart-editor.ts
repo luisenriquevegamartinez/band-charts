@@ -7,10 +7,11 @@ import { form, FormField, max, min, required, submit } from '@angular/forms/sign
 import { Chord, formatChord, Key } from '@band-charts/music-theory';
 import { ChartPlayer } from '@band-charts/playback';
 import { Button, Card, Dialog, Icon, Segmented } from '@band-charts/ui';
-import { NOTATION_OPTIONS } from '../shared/music-labels';
+import { keyName, NOTATION_OPTIONS } from '../shared/music-labels';
 import { NotationPreferences } from '../shared/notation-preferences';
 import { SongStore } from '../songs/data/song-store';
 import { ChartEditorState } from './chart-editor-state';
+import { ArrangementCard } from './components/arrangement-card';
 import { HarmonyPanel } from './components/harmony-panel';
 import { MeasureAction, MeasureInspector } from './components/measure-inspector';
 import { SectionCard } from './components/section-card';
@@ -19,7 +20,7 @@ import { TransportBar } from './components/transport-bar';
 /** Editor page (container): loads the song, wires state, player and the presentational pieces. */
 @Component({
   selector: 'bc-chart-editor',
-  imports: [RouterLink, CdkDropListGroup, FormField, Button, Card, Dialog, Icon, Segmented, SectionCard, HarmonyPanel, MeasureInspector, TransportBar],
+  imports: [RouterLink, CdkDropListGroup, FormField, Button, Card, Dialog, Icon, Segmented, SectionCard, ArrangementCard, HarmonyPanel, MeasureInspector, TransportBar],
   providers: [ChartEditorState],
   templateUrl: './chart-editor.html',
   styleUrl: './chart-editor.css',
@@ -47,6 +48,12 @@ export class ChartEditor {
   protected readonly dropTargets = computed(() =>
     (this.state.song()?.sections ?? []).flatMap((section) => section.measures.map((measure) => `slots-${measure.id}`)),
   );
+
+  /** "Key: C major, A minor" for the transpose hint. */
+  protected readonly songKeys = computed(() => {
+    const keys = [...new Set((this.state.song()?.sections ?? []).map((s) => keyName(s.key, this.notation())))].join(', ');
+    return $localize`:@@editor.songKeys:Key: ${keys}:KEYS:`;
+  });
 
   protected readonly playingSection = computed(() => this.player.position()?.sectionIndex);
   protected readonly playingMeasure = computed(() => this.player.position()?.measureIndex);
@@ -148,6 +155,11 @@ export class ChartEditor {
         ? $localize`:@@editor.announce.actionDone:Done. Measure ${now.measureIndex + 1}:MEASURE: of section ${this.state.section()?.name}:SECTION: selected`
         : $localize`:@@editor.announce.done:Done`,
     );
+  }
+
+  protected transposeSong(semitones: number): void {
+    this.state.transposeSong(semitones);
+    this.announcer.announce($localize`:@@editor.announce.transposed:Song transposed. ${this.songKeys()}:KEYS:`);
   }
 
   protected setBpm(bpm: number): void {

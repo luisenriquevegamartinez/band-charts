@@ -1,4 +1,16 @@
-import { BeatsPerMeasure, formatKey, Key, METERS, ModeNames, NOTATION_SYSTEMS, NotationSystem, StyleId } from '@band-charts/music-theory';
+import {
+  BeatsPerMeasure,
+  effectiveArrangement,
+  formatKey,
+  Key,
+  METERS,
+  ModeNames,
+  NOTATION_SYSTEMS,
+  NotationSystem,
+  Song,
+  songDurationSeconds,
+  StyleId,
+} from '@band-charts/music-theory';
 import { Instrument, INSTRUMENTS } from '@band-charts/playback';
 import { ChoiceOption } from '@band-charts/ui';
 
@@ -73,6 +85,37 @@ export const METER_OPTIONS: ChoiceOption<BeatsPerMeasure>[] = METERS.map((m) => 
 export function keyName(key: Key, system: NotationSystem): string {
   return formatKey(key, system, MODE_NAMES);
 }
+
+/** "Verse 1 → Chorus ×4 → Bridge": the arrangement as one line. */
+export function arrangementSummary(song: Song): string {
+  return effectiveArrangement(song)
+    .map((entry) => {
+      const name = song.sections.find((section) => section.id === entry.sectionId)?.name ?? '';
+      return entry.repeat > 1 ? `${name} ×${entry.repeat}` : name;
+    })
+    .join(' → ');
+}
+
+/** Estimated length as m:ss, from the same timeline playback uses. */
+export function formatDuration(song: Song): string {
+  return formatSeconds(songDurationSeconds(song));
+}
+
+export function formatSeconds(totalSeconds: number): string {
+  const seconds = Math.round(totalSeconds);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** Common section names, offered as suggestions when naming a section. */
+export const SECTION_NAME_SUGGESTIONS: readonly string[] = [
+  $localize`:@@sectionName.intro:Intro`,
+  $localize`:@@sectionName.verse:Verse`,
+  $localize`:@@sectionName.preChorus:Pre-chorus`,
+  $localize`:@@sectionName.chorus:Chorus`,
+  $localize`:@@sectionName.bridge:Bridge`,
+  $localize`:@@sectionName.solo:Solo`,
+  $localize`:@@sectionName.outro:Outro`,
+];
 
 /** "1 measure" / "8 measures". */
 export function measureCount(count: number): string {

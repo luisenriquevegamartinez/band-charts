@@ -21,7 +21,17 @@
           </button>
         </div>
       </div>
-      <ui-segmented class="notation" [label]="notationLabel" [options]="notations" [value]="notation()" (valueChange)="notation.set($event)" />
+      <div class="controls">
+        <ui-segmented class="notation" [label]="notationLabel" [options]="notations" [value]="notation()" (valueChange)="notation.set($event)" />
+        <div class="transpose">
+          <span class="ui-label" id="song-transpose-label" i18n="@@editor.transpose">Transpose the whole song</span>
+          <div class="transpose-row" role="group" aria-labelledby="song-transpose-label" aria-describedby="song-keys">
+            <button uiButton small type="button" (click)="transposeSong(-1)"><ui-icon name="minus" /> <ng-container i18n="@@editor.transposeDown">Half step down</ng-container></button>
+            <button uiButton small type="button" (click)="transposeSong(1)"><ui-icon name="plus" /> <ng-container i18n="@@editor.transposeUp">Half step up</ng-container></button>
+          </div>
+          <p class="ui-hint" id="song-keys">{{ songKeys() }}</p>
+        </div>
+      </div>
     </header>
 
     @if (song.notes) {
@@ -44,6 +54,7 @@
         <button uiButton type="button" class="add-section" (click)="state.addSection()">
           <ui-icon name="plus" /> <ng-container i18n="@@editor.addSection">Add section</ng-container>
         </button>
+        <bc-arrangement-card />
       </div>
 
       <aside class="side" aria-label="Chord tools" i18n-aria-label="@@editor.tools">

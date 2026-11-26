@@ -1,5 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import {
+  addArrangementEntry,
+  appendSectionsToArrangement,
   BeatsPerMeasure,
   canAddChord,
   changeBeats,
@@ -21,7 +23,15 @@ import {
   splitSection,
   suggestNextChords,
   transposeSection,
+  transposeSong,
   withChords,
+  effectiveArrangement,
+  moveArrangementEntry,
+  pruneArrangement,
+  removeArrangementEntry,
+  resetArrangement,
+  setArrangementRepeat,
+  hasExplicitArrangement,
 } from '@band-charts/music-theory';
 import { SongStore } from '../songs/data/song-store';
 
@@ -97,6 +107,11 @@ export class ChartEditorState {
 
   updateDetails(details: Pick<Song, 'title' | 'artist' | 'bpm' | 'notes'>): void {
     this.update((song) => ({ ...song, ...details }));
+  }
+
+  /** Moves every section (keys and chords) by the same interval. */
+  transposeSong(semitones: number): void {
+    this.update((song) => transposeSong(song, semitones));
   }
 
   setBpm(bpm: number): void {
@@ -232,7 +247,7 @@ export class ChartEditorState {
       style: last?.style ?? 'pop',
       beats: last?.beats ?? 4,
     });
-    this.update((s) => ({ ...s, sections: [...s.sections, section] }));
+    this.update((s) => appendSectionsToArrangement({ ...s, sections: [...s.sections, section] }, [section.id]));
     this.cursor.set({ sectionId: section.id, measureIndex: 0 });
   }
 
@@ -245,7 +260,7 @@ export class ChartEditorState {
     this.update((s) => {
       const sections = [...s.sections];
       sections.splice(this.sectionIndex() + 1, 0, section);
-      return { ...s, sections };
+      return appendSectionsToArrangement({ ...s, sections }, [section.id]);
     });
     this.cursor.set({ sectionId: section.id, measureIndex: 0 });
   }
@@ -300,14 +315,45 @@ export class ChartEditorState {
     this.update((s) => {
       const sections = [...s.sections];
       sections.splice(index + 1, 0, copy);
-      return { ...s, sections };
+      return appendSectionsToArrangement({ ...s, sections }, [copy.id]);
     });
   }
 
   deleteSection(sectionId: string): void {
     if ((this.song()?.sections.length ?? 0) <= 1) return;
-    this.update((s) => ({ ...s, sections: s.sections.filter((section) => section.id !== sectionId) }));
+    this.update((s) => pruneArrangement({ ...s, sections: s.sections.filter((section) => section.id !== sectionId) }));
     this.clampCursor();
+  }
+
+  // Arrangement (play order with repeats)
+
+  readonly arrangement = computed(() => {
+    const song = this.song();
+    return song ? effectiveArrangement(song) : [];
+  });
+  readonly arrangementIsCustom = computed(() => {
+    const song = this.song();
+    return song ? hasExplicitArrangement(song) : false;
+  });
+
+  addToArrangement(sectionId: string, repeat = 1): void {
+    this.update((song) => addArrangementEntry(song, sectionId, repeat));
+  }
+
+  removeFromArrangement(entryId: string): void {
+    this.update((song) => removeArrangementEntry(song, entryId));
+  }
+
+  setRepeat(entryId: string, repeat: number): void {
+    this.update((song) => setArrangementRepeat(song, entryId, repeat));
+  }
+
+  moveInArrangement(from: number, to: number): void {
+    this.update((song) => moveArrangementEntry(song, from, to));
+  }
+
+  resetArrangement(): void {
+    this.update((song) => resetArrangement(song));
   }
 
   // Internals

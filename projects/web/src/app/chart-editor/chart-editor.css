@@ -64,8 +64,22 @@ h1:focus {
   gap: var(--ui-space-2);
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ui-space-4);
+}
+
 .notation {
+  flex: 1 1 20rem;
   max-inline-size: 32rem;
+}
+
+.transpose-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
 }
 
 .layout {

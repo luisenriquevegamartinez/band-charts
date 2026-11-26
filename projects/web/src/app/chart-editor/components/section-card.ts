@@ -13,7 +13,7 @@ import {
 } from '@band-charts/music-theory';
 import { ChartPlayer } from '@band-charts/playback';
 import { Button, Card, ChoiceOption, Dialog, Icon, Segmented, Select } from '@band-charts/ui';
-import { keyName, measureCount, METER_OPTIONS, MODE_OPTIONS, STYLE_OPTIONS, styleName } from '../../shared/music-labels';
+import { keyName, measureCount, METER_OPTIONS, MODE_OPTIONS, SECTION_NAME_SUGGESTIONS, STYLE_OPTIONS, styleName } from '../../shared/music-labels';
 import { ChartEditorState } from '../chart-editor-state';
 import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
 
@@ -71,7 +71,12 @@ import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
       <div class="form">
         <div>
           <label class="ui-label" [for]="nameId()" i18n="@@section.name">Name</label>
-          <input #name class="ui-input" [id]="nameId()" [value]="section().name" (change)="rename(name.value)" maxlength="24" />
+          <input #name class="ui-input" [id]="nameId()" [value]="section().name" (change)="rename(name.value)" maxlength="24" [attr.list]="nameId() + '-suggestions'" autocomplete="off" />
+          <datalist [id]="nameId() + '-suggestions'">
+            @for (suggestion of nameSuggestions; track suggestion) {
+              <option [value]="suggestion"></option>
+            }
+          </datalist>
         </div>
         <div class="row">
           <ui-select [label]="labels.key" [options]="tonics()" [value]="section().key.tonic" (valueChange)="setTonic($event)" />
@@ -198,6 +203,7 @@ export class SectionCard {
   protected readonly chartText = signal('');
 
   protected readonly modes = MODE_OPTIONS;
+  protected readonly nameSuggestions = SECTION_NAME_SUGGESTIONS;
   protected readonly meters = METER_OPTIONS;
   protected readonly styles = STYLE_OPTIONS;
   protected readonly labels = {
