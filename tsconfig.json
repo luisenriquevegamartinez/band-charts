@@ -7,6 +7,11 @@
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@band-charts/music-theory": ["./projects/music-theory/src/public-api.ts"],
+      "@band-charts/playback": ["./projects/playback/src/public-api.ts"],
+      "@band-charts/ui": ["./projects/ui/src/public-api.ts"]
+    },
     "skipLibCheck": true,
     "isolatedModules": true,
     "experimentalDecorators": true,
@@ -19,5 +24,32 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "files": []
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/web/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/web/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/music-theory/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/music-theory/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/playback/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/playback/tsconfig.spec.json"
+    }
+  ]
 }
+
