@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  container: editor / inline-size;
+}
+
+.page {
+  display: grid;
+  gap: var(--ui-space-4);
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-6);
+}
+
+.top {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  justify-self: start;
+  min-block-size: var(--ui-target);
+  color: var(--ui-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.title {
+  min-inline-size: 0;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 5cqi, 2.25rem);
+}
+
+h1:focus {
+  outline: none;
+}
+
+.artist,
+.notes,
+.hint {
+  margin: 0;
+  color: var(--ui-muted);
+}
+
+.title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.notation {
+  max-inline-size: 32rem;
+}
+
+.layout {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+.sections,
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-4);
+  min-inline-size: 0;
+}
+
+.add-section {
+  justify-self: start;
+}
+
+@container editor (inline-size > 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    inset-block-start: var(--ui-space-4);
+    max-block-size: calc(100dvh - 7rem);
+    overflow-y: auto;
+    padding: var(--ui-space-2);
+  }
+}
+
+.details {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.error {
+  min-block-size: 1.25rem;
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

@@ -1,0 +1,76 @@
+<div class="page">
+  <header class="top">
+    <h1 tabindex="-1" id="page-title" i18n="@@library.heading">Song library</h1>
+    <div class="actions">
+      <button uiButton variant="accent" type="button" (click)="create()"><ui-icon name="plus" /> <ng-container i18n="@@library.new">New song</ng-container></button>
+      <button uiButton type="button" (click)="file.click()"><ui-icon name="upload" /> <ng-container i18n="@@library.import">Import</ng-container></button>
+      <input #file type="file" accept="application/json,.json" hidden (change)="importFile(file)" />
+      <button uiButton type="button" [disabled]="store.songs().length === 0" (click)="exportAll()"><ui-icon name="download" /> <ng-container i18n="@@library.exportAll">Export all</ng-container></button>
+    </div>
+  </header>
+
+  @if (importError()) {
+    <p class="error" role="alert">{{ importError() }}</p>
+  }
+
+  <search class="search">
+    <label class="ui-label" for="song-search" i18n="@@library.search">Search songs</label>
+    <input id="song-search" class="ui-input" type="search" autocomplete="off" [value]="query()" (input)="query.set($any($event.target).value)" />
+  </search>
+
+  @if (!store.loaded()) {
+    <p class="muted" i18n="@@library.loading">Loading songs…</p>
+  } @else {
+    <p class="muted" aria-live="polite" i18n="@@library.count">{songs().length, plural, =1 {1 song} other {{{ songs().length }} songs}}</p>
+    <ul class="list" role="list">
+      @for (card of cards(); track card.song.id) {
+        <li>
+          <ui-card class="card">
+            <article [attr.aria-labelledby]="'song-' + card.song.id">
+              <h2 class="song-title" [id]="'song-' + card.song.id">
+                <a [routerLink]="['/songs', card.song.id]">{{ card.song.title }}</a>
+              </h2>
+              @if (card.song.artist) {
+                <p class="artist">{{ card.song.artist }}</p>
+              }
+              <p class="meta">{{ card.meta }}</p>
+              @if (card.preview) {
+                <p class="preview"><span class="visually-hidden" i18n="@@library.preview">First measures: </span>{{ card.preview }}</p>
+              }
+              <div class="card-actions">
+                <button uiButton small type="button" (click)="togglePlay(card.song)">
+                  <ui-icon [name]="isPlaying() && playingId() === card.song.id ? 'stop' : 'play'" />
+                  @if (isPlaying() && playingId() === card.song.id) {
+                    <ng-container i18n="@@library.stop">Stop<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                  } @else {
+                    <ng-container i18n="@@library.play">Play<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                  }
+                </button>
+                <a uiButton small [routerLink]="['/songs', card.song.id]">
+                  <ui-icon name="edit" /> <ng-container i18n="@@library.edit">Edit<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                </a>
+                <button uiButton small variant="flat" type="button" (click)="duplicate(card.song)">
+                  <ui-icon name="copy" /> <ng-container i18n="@@library.duplicate">Duplicate<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                </button>
+                <button uiButton small variant="flat" type="button" (click)="exportSongs([card.song], fileName(card.song))">
+                  <ui-icon name="download" /> <ng-container i18n="@@library.export">Export<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                </button>
+                <button uiButton small variant="flat" type="button" (click)="confirmDelete(card.song)">
+                  <ui-icon name="trash" /> <ng-container i18n="@@library.delete">Delete<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                </button>
+              </div>
+            </article>
+          </ui-card>
+        </li>
+      } @empty {
+        <li class="muted" i18n="@@library.noMatch">No songs match “{{ query() }}”.</li>
+      }
+    </ul>
+  }
+</div>
+
+<ui-dialog [heading]="deleteHeading" [(open)]="deleteOpen">
+  <p i18n="@@library.deleteConfirm">“{{ pendingDelete()?.title }}” will be removed from this device. Export it first if you want a copy.</p>
+  <button uiDialogActions uiButton type="button" (click)="deleteOpen.set(false)" i18n="@@common.cancel">Cancel</button>
+  <button uiDialogActions uiButton variant="accent" type="button" (click)="deleteConfirmed()" i18n="@@library.deleteAction">Delete</button>
+</ui-dialog>

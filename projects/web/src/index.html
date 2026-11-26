@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-accent="indigo">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply the saved theme before first paint (no flash of the wrong scheme).
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark';
+      document.documentElement.dataset.accent = localStorage.getItem('accent') ?? 'indigo';
+      // Language before first paint (WCAG 3.1.1); main.ts confirms it and loads translations.
+      var locale = localStorage.getItem('locale') || (navigator.language || '').slice(0, 2);
+      document.documentElement.lang = locale === 'es' ? 'es' : 'en';
+    } catch {}
+  </script>
+  <title>Band Charts</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chord charts, harmony suggestions and playback for band rehearsals.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <bc-root></bc-root>
+</body>
+</html>

@@ -1,0 +1,134 @@
+@if (state.song(); as song) {
+  <div class="page" cdkDropListGroup>
+    <header class="top">
+      <a routerLink="/" class="back">
+        <ui-icon name="arrow-left" />
+        <ng-container i18n="@@editor.back">Library</ng-container>
+      </a>
+      <div class="title-row">
+        <div class="title">
+          <h1 tabindex="-1" id="page-title">{{ song.title }}</h1>
+          @if (song.artist) {
+            <p class="artist">{{ song.artist }}</p>
+          }
+        </div>
+        <div class="title-actions">
+          <button uiButton small type="button" [attr.aria-disabled]="!state.canUndo()" (click)="undo()">
+            <ui-icon name="arrow-left" /> <ng-container i18n="@@editor.undo">Undo</ng-container>
+          </button>
+          <button uiButton small type="button" (click)="openDetails()">
+            <ui-icon name="edit" /> <ng-container i18n="@@editor.details">Details</ng-container>
+          </button>
+        </div>
+      </div>
+      <ui-segmented class="notation" [label]="notationLabel" [options]="notations" [value]="notation()" (valueChange)="notation.set($event)" />
+    </header>
+
+    @if (song.notes) {
+      <p class="notes">{{ song.notes }}</p>
+    }
+
+    <div class="layout">
+      <div class="sections">
+        @for (section of song.sections; track section.id; let index = $index) {
+          <bc-section-card
+            [section]="section"
+            [index]="index"
+            [total]="song.sections.length"
+            [notation]="notation()"
+            [selectedIndex]="state.section()?.id === section.id ? state.cursor()?.measureIndex : undefined"
+            [playingIndex]="playingSection() === index ? playingMeasure() : undefined"
+            [dropTargets]="dropTargets()"
+          />
+        }
+        <button uiButton type="button" class="add-section" (click)="state.addSection()">
+          <ui-icon name="plus" /> <ng-container i18n="@@editor.addSection">Add section</ng-container>
+        </button>
+      </div>
+
+      <aside class="side" aria-label="Chord tools" i18n-aria-label="@@editor.tools">
+        @if (state.section(); as section) {
+          @if (state.measure(); as measure) {
+            <ui-card>
+              <bc-measure-inspector
+                [section]="section"
+                [measure]="measure"
+                [index]="state.cursor()!.measureIndex"
+                [notation]="notation()"
+                (setChords)="setChords($event)"
+                (removeSlot)="state.removeSlot($event)"
+                (moveSlot)="state.moveSlotWithin($event.index, $event.offset)"
+                (setBeats)="state.setMeasureBeats($event)"
+                (action)="onAction($event)"
+              />
+            </ui-card>
+          } @else {
+            <ui-card elevation="inset">
+              <p class="hint" i18n="@@editor.noSelection">Select a measure to edit it, or pick a chord below to add one.</p>
+            </ui-card>
+          }
+          <ui-card>
+            <bc-harmony-panel
+              [section]="section"
+              [suggestions]="state.suggestions()"
+              [dropTargets]="dropTargets()"
+              [notation]="notation()"
+              (place)="place($event)"
+              (modulate)="modulate($event)"
+            />
+          </ui-card>
+        }
+      </aside>
+    </div>
+
+    <bc-transport-bar
+      [song]="song"
+      [bpm]="song.bpm"
+      [beatsPerMeasure]="state.section()?.beats ?? 4"
+      (bpmChange)="setBpm($event)"
+    />
+
+    <ui-dialog [heading]="detailsHeading" [(open)]="detailsOpen">
+      <form class="details" id="details-form" novalidate (submit)="saveDetails($event)">
+        <div>
+          <label class="ui-label" for="song-title" i18n="@@details.title">Title</label>
+          <input id="song-title" class="ui-input" [formField]="detailsForm.title" [attr.aria-invalid]="detailsForm.title().invalid() && detailsForm.title().touched()" aria-describedby="song-title-error" />
+          <p id="song-title-error" class="error">
+            @if (detailsForm.title().touched()) {
+              @for (error of detailsForm.title().errors(); track error.kind) {
+                {{ error.message }}
+              }
+            }
+          </p>
+        </div>
+        <div>
+          <label class="ui-label" for="song-artist" i18n="@@details.artist">Artist or band</label>
+          <input id="song-artist" class="ui-input" [formField]="detailsForm.artist" />
+        </div>
+        <div>
+          <label class="ui-label" for="song-bpm" i18n="@@details.bpm">Tempo (BPM)</label>
+          <input id="song-bpm" class="ui-input" type="number" inputmode="numeric" [formField]="detailsForm.bpm" aria-describedby="song-bpm-error" />
+          <p id="song-bpm-error" class="error">
+            @if (detailsForm.bpm().touched()) {
+              @for (error of detailsForm.bpm().errors(); track error.kind) {
+                {{ error.message }}
+              }
+            }
+          </p>
+        </div>
+        <div>
+          <label class="ui-label" for="song-notes" i18n="@@details.notes">Rehearsal notes</label>
+          <textarea id="song-notes" class="ui-input" rows="3" [formField]="detailsForm.notes"></textarea>
+        </div>
+      </form>
+      <button uiDialogActions uiButton type="button" (click)="detailsOpen.set(false)" i18n="@@common.cancel">Cancel</button>
+      <button uiDialogActions uiButton variant="accent" type="submit" form="details-form" i18n="@@common.save">Save</button>
+    </ui-dialog>
+  </div>
+} @else if (notFound()) {
+  <div class="page">
+    <h1 i18n="@@editor.notFound.heading">Song not found</h1>
+    <p i18n="@@editor.notFound.body">It may have been deleted on this device.</p>
+    <a uiButton routerLink="/" i18n="@@editor.notFound.back">Back to the library</a>
+  </div>
+}

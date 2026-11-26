@@ -1,0 +1,15 @@
+/* App-wide styles. Design tokens and base styles come from projects/ui/src/styles/neu.css. */
+
+html {
+  /* Keep focused elements clear of the fixed transport bar (WCAG 2.4.11). */
+  /* --ui-bottom-bar is measured by the transport bar (it can wrap on narrow screens). */
+  scroll-padding-block-end: calc(var(--ui-bottom-bar, 0px) + 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
