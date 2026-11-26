@@ -1,3 +1,4 @@
+import type { ArrangementEntry } from './arrangement';
 import { Chord, transposeChord } from './chord';
 import { Key, transposeKey } from './key';
 import { StyleId } from './styles';
@@ -41,6 +42,8 @@ export interface Song {
   readonly bpm: number;
   readonly notes: string;
   readonly sections: readonly Section[];
+  /** Play order with repeats (verse, chorus ×4...). Undefined means every section once, in order. */
+  readonly arrangement?: readonly ArrangementEntry[];
   readonly updatedAt: number;
 }
 
@@ -122,6 +125,11 @@ export function transposeSection(section: Section, semitones: number): Section {
   };
 }
 
+/** Transposes every section (keys and chords) by the same interval. */
+export function transposeSong(song: Song, semitones: number): Song {
+  return { ...song, sections: song.sections.map((section) => transposeSection(section, semitones)) };
+}
+
 /** Splits a section in two at `measureIndex`; the new section inherits key and style. */
 export function splitSection(song: Song, sectionId: string, measureIndex: number, newId: IdFactory = randomId): Song {
   const index = song.sections.findIndex((section) => section.id === sectionId);
@@ -132,7 +140,12 @@ export function splitSection(song: Song, sectionId: string, measureIndex: number
   const tail: Section = { ...section, id: newId(), name: nextSectionName(song), measures: section.measures.slice(measureIndex) };
   const sections = [...song.sections];
   sections.splice(index, 1, head, tail);
-  return { ...song, sections };
+  // The second half follows the first one wherever it is played, with the same repeat.
+  // Limitation: (A+B)×4 becomes A×4, B×4.
+  const arrangement = song.arrangement?.flatMap((entry) =>
+    entry.sectionId === section.id ? [entry, { id: newId(), sectionId: tail.id, repeat: entry.repeat }] : [entry],
+  );
+  return { ...song, sections, arrangement };
 }
 
 /** Next free letter name for a section: A, B, C... */

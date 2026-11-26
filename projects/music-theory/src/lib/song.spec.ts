@@ -10,6 +10,7 @@ import {
   moveItem,
   splitSection,
   transposeSection,
+  transposeSong,
 } from './song';
 import { buildTimeline } from './timeline';
 
@@ -62,6 +63,17 @@ describe('section operations', () => {
     const up = transposeSection(section, 2);
     expect(up.key.tonic).toBe(2);
     expect(formatChartText(up.measures, up.key)).toBe('| D | A/C# |');
+  });
+
+  it('transposes the whole song, every section by the same interval', () => {
+    const base = createSong('Test', newId, 0);
+    const verse = { ...base.sections[0], measures: parseChartText('|C|F|', 4, newId).measures };
+    const bridge = { ...verse, id: 'bridge', key: { tonic: 9, mode: 'minor' as const }, measures: parseChartText('|Am|E7|', 4, newId).measures };
+    const down = transposeSong({ ...base, sections: [verse, bridge] }, -2);
+    expect(down.sections.map((s) => [s.key.tonic, formatChartText(s.measures, s.key)])).toEqual([
+      [10, '| B♭ | E♭ |'.replaceAll('♭', 'b')],
+      [7, '| Gm | D7 |'],
+    ]);
   });
 
   it('splits a section so the second half can change key or style', () => {
