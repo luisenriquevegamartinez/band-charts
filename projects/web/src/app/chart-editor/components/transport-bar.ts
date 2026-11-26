@@ -52,11 +52,19 @@ import { INSTRUMENT_OPTIONS } from '../../shared/music-labels';
         uiButton
         icon
         type="button"
-        aria-label="Metronome" i18n-aria-label="@@transport.metronome"
+        aria-label="Metronome with the song" i18n-aria-label="@@transport.metronomeWithSong"
         [attr.aria-pressed]="player.metronome()"
         (click)="player.metronome.update((on) => !on)"
       >
         <ui-icon name="metronome" />
+      </button>
+      <button ngToolbarWidget uiButton small type="button" class="solo" (click)="toggleMetronomeOnly()">
+        <ui-icon [name]="player.metronomeOnly() ? 'stop' : 'metronome'" />
+        @if (player.metronomeOnly()) {
+          <ng-container i18n="@@transport.stopMetronome">Stop metronome</ng-container>
+        } @else {
+          <ng-container i18n="@@transport.metronomeOnly">Metronome only</ng-container>
+        }
       </button>
       <button
         ngToolbarWidget
@@ -75,7 +83,7 @@ import { INSTRUMENT_OPTIONS } from '../../shared/music-labels';
 
       <span class="beats" aria-hidden="true">
         @for (beat of beatDots(); track $index) {
-          <span class="dot" [class.on]="playing() && player.beatInMeasure() === beat" [class.down]="beat === 0"></span>
+          <span class="dot" [class.on]="running() && player.beatInMeasure() === beat" [class.down]="beat === 0"></span>
         }
       </span>
     </div>
@@ -91,17 +99,6 @@ import { INSTRUMENT_OPTIONS } from '../../shared/music-labels';
           <label class="ui-label" for="volume" i18n="@@transport.volume">Volume</label>
           <input id="volume" type="range" min="0" max="1" step="0.05" [value]="player.volume()" (input)="player.volume.set($any($event.target).valueAsNumber)" />
           <p class="ui-hint" i18n="@@transport.volumeHint">Applies the next time playback starts.</p>
-        </div>
-        <div>
-          <span class="ui-label" i18n="@@transport.metronomeOnly">Metronome only</span>
-          <button uiButton type="button" (click)="toggleMetronomeOnly()">
-            <ui-icon [name]="player.metronomeOnly() ? 'stop' : 'metronome'" />
-            @if (player.metronomeOnly()) {
-              <ng-container i18n="@@transport.stopMetronome">Stop metronome</ng-container>
-            } @else {
-              <ng-container i18n="@@transport.startMetronome">Start metronome</ng-container>
-            }
-          </button>
         </div>
       </div>
       <button uiDialogActions uiButton variant="accent" type="button" (click)="optionsOpen.set(false)" i18n="@@common.done">Done</button>
@@ -169,6 +166,9 @@ import { INSTRUMENT_OPTIONS } from '../../shared/music-labels';
       .bar {
         gap: var(--ui-space-1);
       }
+      .solo {
+        padding-inline: var(--ui-space-2);
+      }
       .play {
         min-inline-size: 0;
       }
@@ -207,6 +207,8 @@ export class TransportBar {
   };
 
   protected readonly playing = computed(() => this.player.status() !== 'stopped' && !this.player.metronomeOnly());
+  /** Song or metronome-only: drives the beat dots. */
+  protected readonly running = computed(() => this.player.status() !== 'stopped');
 
   constructor() {
     // Publish the bar's real height so the page can reserve that space and keep
