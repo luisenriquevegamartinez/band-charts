@@ -1,0 +1,118 @@
+@if (setlist(); as setlist) {
+  <div class="page">
+    <a routerLink="/setlists" class="back">
+      <ui-icon name="arrow-left" />
+      <ng-container i18n="@@setlist.back">Setlists</ng-container>
+    </a>
+    <header class="top">
+      <h1 tabindex="-1" id="page-title">{{ setlist.name }}</h1>
+      @if (dateText()) {
+        <p class="date">{{ dateText() }}</p>
+      }
+      <p class="totals">{{ totals() }}</p>
+    </header>
+
+    <ui-card>
+      <section aria-labelledby="setlist-songs-heading" class="block">
+        <div class="block-head">
+          <h2 id="setlist-songs-heading" class="heading" i18n="@@setlist.songsHeading">Songs in order</h2>
+          <div class="tools">
+            <button uiButton small variant="accent" type="button" (click)="openAdd()">
+              <ui-icon name="plus" /> <ng-container i18n="@@setlist.addSongs">Add songs</ng-container>
+            </button>
+            <button uiButton small type="button" [disabled]="rows().length === 0" (click)="exportSetlist()">
+              <ui-icon name="download" /> <ng-container i18n="@@setlist.export">Export setlist</ng-container>
+            </button>
+          </div>
+        </div>
+
+        <ol class="songs" cdkDropList (cdkDropListDropped)="onDrop($event)">
+          @for (row of rows(); track row.song.id; let first = $first, last = $last) {
+            <li class="song" cdkDrag [attr.data-row-key]="row.song.id">
+              <span class="handle" cdkDragHandle aria-hidden="true"><ui-icon name="drag" /></span>
+              <span class="position" aria-hidden="true">{{ row.index + 1 }}</span>
+              <div class="info">
+                <a class="title" [routerLink]="['/songs', row.song.id]">{{ row.song.title }}</a>
+                <span class="meta">{{ row.meta }}</span>
+                <span class="arrangement">{{ row.arrangement }}</span>
+              </div>
+              <span class="actions">
+                <button uiButton small type="button" (click)="togglePlay(row.song)">
+                  <ui-icon [name]="isPlaying() && playingId() === row.song.id ? 'stop' : 'play'" />
+                  @if (isPlaying() && playingId() === row.song.id) {
+                    <ng-container i18n="@@library.stop">Stop<span class="visually-hidden"> {{ row.song.title }}</span></ng-container>
+                  } @else {
+                    <ng-container i18n="@@library.play">Play<span class="visually-hidden"> {{ row.song.title }}</span></ng-container>
+                  }
+                </button>
+                <button uiButton icon small variant="flat" type="button" class="move-earlier" [disabled]="first" [attr.aria-label]="row.labels.earlier" (click)="move(row.index, row.index - 1, row.song.title)">
+                  <ui-icon name="arrow-up" />
+                </button>
+                <button uiButton icon small variant="flat" type="button" class="move-later" [disabled]="last" [attr.aria-label]="row.labels.later" (click)="move(row.index, row.index + 1, row.song.title)">
+                  <ui-icon name="arrow-down" />
+                </button>
+                <button uiButton icon small variant="flat" type="button" [attr.aria-label]="row.labels.remove" (click)="remove(row.index, row.song.title)">
+                  <ui-icon name="close" />
+                </button>
+              </span>
+            </li>
+          } @empty {
+            <li class="empty" i18n="@@setlist.empty">No songs yet. Use “Add songs” to build the setlist.</li>
+          }
+        </ol>
+      </section>
+    </ui-card>
+
+    <ui-card>
+      <section aria-labelledby="setlist-details-heading" class="block">
+        <h2 id="setlist-details-heading" class="heading" i18n="@@setlist.detailsHeading">Details</h2>
+        <div class="fields">
+          <div>
+            <label class="ui-label" for="setlist-name" i18n="@@setlist.name">Name</label>
+            <input #name id="setlist-name" class="ui-input" autocomplete="off" [value]="setlist.name" (change)="rename(name.value)" />
+          </div>
+          <div>
+            <label class="ui-label" for="setlist-date" i18n="@@setlist.date">Date</label>
+            <input #date id="setlist-date" class="ui-input" type="date" [value]="setlist.date" (change)="setDate(date.value)" />
+          </div>
+        </div>
+        <div>
+          <label class="ui-label" for="setlist-notes" i18n="@@setlist.notes">Notes</label>
+          <textarea #notes id="setlist-notes" class="ui-input" rows="3" [value]="setlist.notes" (change)="setNotes(notes.value)"></textarea>
+        </div>
+      </section>
+    </ui-card>
+  </div>
+
+  <ui-dialog [heading]="labels.addHeading" [(open)]="addOpen">
+    @if (available().length > 0) {
+      <p class="ui-hint" id="add-songs-hint" i18n="@@setlist.addHint">Choose one or more songs. They are added at the end, in this order.</p>
+      <div
+        ngListbox
+        class="picker"
+        [multi]="true"
+        selectionMode="explicit"
+        [attr.aria-label]="labels.addList"
+        aria-describedby="add-songs-hint"
+        [value]="toAdd()"
+        (valueChange)="toAdd.set($event)"
+      >
+        @for (song of available(); track song.id) {
+          <div ngOption class="option" [value]="song.id" [label]="song.title">
+            <span class="check" aria-hidden="true"><ui-icon name="check" /></span>
+            <span>{{ song.title }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p i18n="@@setlist.allAdded">Every song in the library is already in this setlist.</p>
+    }
+    <button uiDialogActions uiButton type="button" (click)="addOpen.set(false)" i18n="@@common.cancel">Cancel</button>
+    <button uiDialogActions uiButton variant="accent" type="button" [disabled]="toAdd().length === 0" (click)="addSelected()">{{ addButtonLabel() }}</button>
+  </ui-dialog>
+} @else if (loaded()) {
+  <div class="page">
+    <h1 tabindex="-1" id="page-title" i18n="@@setlist.notFound">Setlist not found</h1>
+    <a uiButton routerLink="/setlists" i18n="@@setlist.backToList">Back to setlists</a>
+  </div>
+}

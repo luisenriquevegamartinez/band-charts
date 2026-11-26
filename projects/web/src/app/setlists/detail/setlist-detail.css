@@ -1,0 +1,212 @@
+.page {
+  display: grid;
+  gap: var(--ui-space-4);
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: var(--ui-space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  justify-self: start;
+  min-block-size: var(--ui-target);
+  color: var(--ui-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+h1:focus {
+  outline: none;
+}
+
+.date,
+.totals {
+  margin: var(--ui-space-1) 0 0;
+}
+
+.date {
+  font-weight: 600;
+}
+
+.totals,
+.meta,
+.arrangement,
+.empty {
+  color: var(--ui-muted);
+}
+
+.block {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.heading {
+  font-size: 1.25rem;
+}
+
+.tools,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.songs {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.song {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-hairline);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-elevation-1);
+}
+
+.handle {
+  display: inline-flex;
+  color: var(--ui-muted);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.position {
+  min-inline-size: 1.5rem;
+  color: var(--ui-muted);
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.info {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title {
+  color: var(--ui-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.title:hover {
+  color: var(--ui-accent);
+  text-decoration: underline;
+}
+
+.meta,
+.arrangement {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+  .song {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .actions {
+    grid-column: 3;
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--ui-space-3);
+}
+
+.picker {
+  display: grid;
+  gap: var(--ui-space-1);
+  max-block-size: min(50dvh, 22rem);
+  overflow-y: auto;
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-sunken);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-block-size: var(--ui-target);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--ui-surface);
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: -3px;
+}
+
+/* Checkbox-like box: border at 3:1, accent fill when selected (not color alone: the check icon shows too). */
+.check {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid var(--ui-border);
+  border-radius: 4px;
+  color: transparent;
+}
+
+.option[aria-selected='true'] .check {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.cdk-drag-preview {
+  border: 2px solid var(--ui-accent);
+  box-shadow: var(--ui-elevation-2);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .songs.cdk-drop-list-dragging .song:not(.cdk-drag-placeholder),
+  .cdk-drag-animating {
+    transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1);
+  }
+}

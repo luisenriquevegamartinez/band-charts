@@ -1,43 +1,21 @@
 import { Song } from '@band-charts/music-theory';
-import { SongRepository } from './song-repository';
+import { LocalStorageCollection } from '../../shared/local-storage-collection';
 import { isSong } from './song-file';
-
-const STORAGE_KEY = 'band-charts:songs';
+import { SongRepository } from './song-repository';
 
 /** Browser-only adapter: songs live in localStorage, per device. */
 export class LocalStorageSongRepository implements SongRepository {
-  private memory: Song[] | undefined;
+  private readonly collection = new LocalStorageCollection<Song>('band-charts:songs', isSong);
 
   async list(): Promise<Song[]> {
-    return [...this.readAll()];
+    return this.collection.all();
   }
 
   async save(song: Song): Promise<void> {
-    const songs = this.readAll().filter((existing) => existing.id !== song.id);
-    this.writeAll([song, ...songs]);
+    this.collection.put(song);
   }
 
   async remove(id: string): Promise<void> {
-    this.writeAll(this.readAll().filter((song) => song.id !== id));
-  }
-
-  private readAll(): Song[] {
-    if (this.memory) return this.memory;
-    try {
-      const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-      this.memory = Array.isArray(parsed) ? parsed.filter(isSong) : [];
-    } catch {
-      this.memory = [];
-    }
-    return this.memory;
-  }
-
-  private writeAll(songs: Song[]): void {
-    this.memory = songs;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
-    } catch {
-      // Storage full or blocked: changes stay in memory for this session.
-    }
+    this.collection.remove(id);
   }
 }

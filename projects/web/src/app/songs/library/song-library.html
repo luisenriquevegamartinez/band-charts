@@ -71,6 +71,9 @@
 
 <ui-dialog [heading]="deleteHeading" [(open)]="deleteOpen">
   <p i18n="@@library.deleteConfirm">“{{ pendingDelete()?.title }}” will be removed from this device. Export it first if you want a copy.</p>
+  @if (deleteSetlistNote()) {
+    <p>{{ deleteSetlistNote() }}</p>
+  }
   <button uiDialogActions uiButton type="button" (click)="deleteOpen.set(false)" i18n="@@common.cancel">Cancel</button>
   <button uiDialogActions uiButton variant="accent" type="button" (click)="deleteConfirmed()" i18n="@@library.deleteAction">Delete</button>
 </ui-dialog>

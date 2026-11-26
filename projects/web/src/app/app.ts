@@ -16,6 +16,7 @@ import { SettingsDialog } from './shell/settings-dialog';
       </a>
       <nav aria-label="Primary" i18n-aria-label="@@shell.nav.label">
         <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" i18n="@@shell.nav.library">Library</a>
+        <a routerLink="/setlists" routerLinkActive="active" ariaCurrentWhenActive="page" i18n="@@shell.nav.setlists">Setlists</a>
         <a routerLink="/metronome" routerLinkActive="active" ariaCurrentWhenActive="page" i18n="@@shell.nav.metronome">Metronome</a>
       </nav>
       <button uiButton icon variant="flat" type="button" aria-label="Settings" i18n-aria-label="@@shell.settings" (click)="settingsOpen.set(true)">
@@ -69,7 +70,22 @@ import { SettingsDialog } from './shell/settings-dialog';
       color: var(--ui-accent);
     }
     nav {
+      display: flex;
       flex: 1;
+      flex-wrap: wrap;
+      gap: var(--ui-space-1);
+    }
+    /* Narrow screens: brand and settings on the first row, navigation on its own row. */
+    @media (max-width: 40rem) {
+      .app-header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        row-gap: var(--ui-space-1);
+      }
+      nav {
+        order: 3;
+        flex-basis: 100%;
+      }
     }
     nav a {
       display: inline-flex;
