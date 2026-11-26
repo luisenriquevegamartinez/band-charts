@@ -11,6 +11,10 @@ export interface PlaybackPosition {
   readonly measureIndex: number;
   /** Zero-based beat inside the measure. */
   readonly beat: number;
+  /** Arrangement step being played, when playing the whole song. */
+  readonly arrangementIndex?: number;
+  /** 1-based pass of a repeated arrangement step. */
+  readonly pass: number;
 }
 
 export interface PlayOptions {
@@ -173,7 +177,10 @@ export class ChartPlayer {
       this.cues.push({
         time: this.beatTime,
         pulse: this.beat,
-        position: measure && !counting ? { sectionIndex: measure.sectionIndex, measureIndex: measure.measureIndex, beat: beatInMeasure } : undefined,
+        position:
+          measure && !counting
+            ? { sectionIndex: measure.sectionIndex, measureIndex: measure.measureIndex, beat: beatInMeasure, arrangementIndex: measure.arrangementIndex, pass: measure.pass }
+            : undefined,
       });
 
       this.beat++;
@@ -211,7 +218,6 @@ const STRUM_SECONDS = 0.014;
 /** Turns comping hits into notes for the chosen instrument. */
 function scheduleNotes(timeline: Timeline, instrument: Instrument): ScheduledNote[] {
   const notes: ScheduledNote[] = [];
-  const measureStart = new Map(timeline.measures.map((m) => [`${m.sectionIndex}:${m.measureIndex}`, m.startBeat]));
   const push = (beat: number, length: number, midi: number, voice: Voice, velocity: number, delay = 0) =>
     notes.push({ beat, length, midi, voice, velocity, delay });
 
@@ -219,9 +225,8 @@ function scheduleNotes(timeline: Timeline, instrument: Instrument): ScheduledNot
     if (!event.chord) continue;
     const voicing = voiceChord(event.chord);
     const strings = guitarVoicing(voicing);
-    const start = measureStart.get(`${event.sectionIndex}:${event.measureIndex}`) ?? event.startBeat;
 
-    for (const hit of compingHits(event.comping, event.beats, event.startBeat - start)) {
+    for (const hit of compingHits(event.comping, event.beats, event.startBeat - event.measureStartBeat)) {
       if (hit.at >= event.beats) continue;
       const beat = event.startBeat + hit.at;
       const length = Math.min(hit.length, event.beats - hit.at);
