@@ -1,8 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import {
+  lucideArrowDown,
   lucideArrowLeft,
   lucideArrowRight,
+  lucideArrowUp,
   lucideCheck,
   lucideChevronDown,
   lucideCopy,
@@ -47,6 +49,8 @@ const ICONS = {
   'chevron-down': lucideChevronDown,
   'arrow-left': lucideArrowLeft,
   'arrow-right': lucideArrowRight,
+  'arrow-up': lucideArrowUp,
+  'arrow-down': lucideArrowDown,
   drag: lucideGripVertical,
   metronome: lucideMetronome,
   loop: lucideRepeat,
