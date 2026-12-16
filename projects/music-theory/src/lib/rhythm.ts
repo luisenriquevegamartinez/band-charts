@@ -124,6 +124,19 @@ export function rhythmHits(
   return hits.map((hit, i) => ({ ...hit, length: (hits[i + 1]?.at ?? beats) - hit.at }));
 }
 
+/**
+ * Beats where the bass (piano left hand) plays under a rhythm: the first beat
+ * of the chord and every odd-numbered beat of the measure (1 and 3 in 4/4).
+ * Values are offsets from the chord start, like {@link rhythmHits}.
+ */
+export function bassBeats(beats: number, beatInMeasure = 0): number[] {
+  const result: number[] = [];
+  for (let beat = 0; beat < beats; beat++) {
+    if (beat === 0 || (beatInMeasure + beat) % 2 === 0) result.push(beat);
+  }
+  return result;
+}
+
 function preset(id: RhythmPresetId, text: string, subdivision: Subdivision = 2): RhythmPreset {
   const parsed = parseRhythm(text, subdivision);
   if (!('pattern' in parsed)) throw new Error(`Invalid rhythm preset ${id}`);
