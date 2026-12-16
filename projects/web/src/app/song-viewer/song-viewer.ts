@@ -6,7 +6,13 @@ import { formatChord, METERS, Section } from '@band-charts/music-theory';
 import { ChartPlayer } from '@band-charts/playback';
 import { Button, Card, Icon, Segmented } from '@band-charts/ui';
 import { ChordLabel } from '../shared/chord-label';
-import { keyName, measureCount, NOTATION_OPTIONS } from '../shared/music-labels';
+import {
+  INSTRUMENT_OPTIONS,
+  keyName,
+  measureCount,
+  NOTATION_OPTIONS,
+} from '../shared/music-labels';
+import { RhythmStrip } from '../shared/rhythm-strip';
 import { NotationPreferences } from '../shared/notation-preferences';
 import { SongStore } from '../songs/data/song-store';
 import { TransportBar } from '../chart-editor/components/transport-bar';
@@ -22,7 +28,7 @@ const PRACTICE_SPEEDS = [50, 75, 100] as const;
  */
 @Component({
   selector: 'bc-song-viewer',
-  imports: [RouterLink, Button, Card, Icon, Segmented, ChordLabel, TransportBar],
+  imports: [RouterLink, Button, Card, Icon, Segmented, ChordLabel, RhythmStrip, TransportBar],
   templateUrl: './song-viewer.html',
   styleUrl: './song-viewer.css',
 })
@@ -40,6 +46,8 @@ export class SongViewer {
   protected readonly notations = NOTATION_OPTIONS;
   protected readonly speeds = PRACTICE_SPEEDS;
   protected readonly notationLabel = $localize`:@@editor.notation:Chord notation`;
+  protected readonly instruments = INSTRUMENT_OPTIONS;
+  protected readonly instrumentLabel = $localize`:@@viewer.instrument:Your instrument`;
   protected readonly notFound = signal(false);
 
   protected readonly song = computed(() =>

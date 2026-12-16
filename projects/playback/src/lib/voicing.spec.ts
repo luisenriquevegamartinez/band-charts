@@ -1,4 +1,4 @@
-import { compingHits } from './comping';
+import { compingHits, rhythmComping } from './comping';
 import { midiToFrequency, voiceChord } from './voicing';
 
 describe('voiceChord', () => {
@@ -37,5 +37,22 @@ describe('compingHits', () => {
   it('comps on beats 2 and 4 in swing', () => {
     const chordBeats = compingHits('swing', 4, 0).filter((h) => h.part === 'chord').map((h) => h.at);
     expect(chordBeats).toEqual([1, 3]);
+  });
+});
+
+describe('rhythmComping', () => {
+  const pattern = { subdivision: 2, steps: ['accent', 'rest', 'hit', 'hit', 'rest', 'hit', 'hit', 'hit'] } as const;
+
+  it('plays the chord on every hit of the pattern, with strum directions', () => {
+    const chord = rhythmComping(pattern, 4, 0).filter((h) => h.part === 'chord');
+    expect(chord.map((h) => h.at)).toEqual([0, 1, 1.5, 2.5, 3, 3.5]);
+    expect(chord.map((h) => (h.part === 'chord' ? h.direction : undefined))).toEqual(['down', 'down', 'up', 'up', 'down', 'up']);
+    expect(chord[0].velocity).toBeGreaterThan(chord[1].velocity);
+  });
+
+  it('keeps the bass on beats 1 and 3 and every hit inside the chord', () => {
+    const hits = rhythmComping(pattern, 4, 0);
+    expect(hits.filter((h) => h.part === 'bass').map((h) => h.at)).toEqual([0, 2]);
+    for (const hit of hits) expect(hit.at + hit.length).toBeLessThanOrEqual(4);
   });
 });

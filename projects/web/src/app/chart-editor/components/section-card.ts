@@ -7,6 +7,7 @@ import {
   METERS,
   Mode,
   NotationSystem,
+  RhythmPattern,
   Section,
   solfegeName,
   StyleId,
@@ -16,11 +17,13 @@ import { Button, Card, ChoiceOption, Dialog, Icon, Segmented, Select } from '@ba
 import { keyName, measureCount, METER_OPTIONS, MODE_OPTIONS, SECTION_NAME_SUGGESTIONS, STYLE_OPTIONS, styleName } from '../../shared/music-labels';
 import { ChartEditorState } from '../chart-editor-state';
 import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
+import { RhythmField } from './rhythm-field';
+import { RhythmStrip } from '../../shared/rhythm-strip';
 
 /** One section of the song: summary header, the measure grid and its settings dialogs. */
 @Component({
   selector: 'bc-section-card',
-  imports: [Card, Button, Icon, Dialog, Select, Segmented, MeasureGrid],
+  imports: [Card, Button, Icon, Dialog, Select, Segmented, MeasureGrid, RhythmField, RhythmStrip],
   template: `
     <ui-card>
       <section [attr.aria-labelledby]="headingId()">
@@ -44,6 +47,10 @@ import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
             </button>
           </div>
         </header>
+
+        @if (section().rhythm; as rhythm) {
+          <bc-rhythm-strip class="rhythm" [pattern]="rhythm" [beatsPerMeasure]="section().beats" [instrument]="instrument()" />
+        }
 
         <bc-measure-grid
           [section]="section()"
@@ -84,6 +91,7 @@ import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
         </div>
         <ui-select [label]="labels.rules" [options]="styles" [value]="section().style" (valueChange)="setStyle($event)" />
         <ui-segmented [label]="labels.meter" [options]="meters" [value]="section().beats" (valueChange)="setBeats($event)" />
+        <bc-rhythm-field [idPrefix]="headingId()" [rhythm]="section().rhythm" [beatsPerMeasure]="section().beats" (rhythmChange)="setRhythm($event)" />
         <div>
           <span class="ui-label" [id]="transposeId()" i18n="@@section.transpose">Transpose chords and key</span>
           <div class="buttons" role="group" [attr.aria-labelledby]="transposeId()">
@@ -163,6 +171,9 @@ import { MeasureGrid, MeasureKeyCommand, SlotDrop } from './measure-grid';
     .add {
       margin-block-start: var(--ui-space-2);
     }
+    .rhythm {
+      margin-block-end: var(--ui-space-3);
+    }
     .empty {
       color: var(--ui-muted);
     }
@@ -193,6 +204,7 @@ export class SectionCard {
 
   protected readonly state = inject(ChartEditorState);
   private readonly player = inject(ChartPlayer);
+  protected readonly instrument = this.player.instrument;
   private readonly announcer = inject(LiveAnnouncer);
   private readonly document = inject(DOCUMENT);
   private readonly grid = viewChild.required(MeasureGrid);
@@ -333,6 +345,10 @@ export class SectionCard {
 
   protected setStyle(style: StyleId): void {
     this.state.updateSectionFields(this.section().id, { style });
+  }
+
+  protected setRhythm(rhythm: RhythmPattern | undefined): void {
+    this.state.updateSectionFields(this.section().id, { rhythm });
   }
 
   protected setBeats(beats: BeatsPerMeasure): void {
