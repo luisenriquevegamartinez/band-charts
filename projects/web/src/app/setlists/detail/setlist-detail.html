@@ -32,7 +32,7 @@
               <span class="handle" cdkDragHandle aria-hidden="true"><ui-icon name="drag" /></span>
               <span class="position" aria-hidden="true">{{ row.index + 1 }}</span>
               <div class="info">
-                <a class="title" [routerLink]="['/songs', row.song.id]">{{ row.song.title }}</a>
+                <a class="title" [routerLink]="['/songs', row.song.id, 'view']">{{ row.song.title }}</a>
                 <span class="meta">{{ row.meta }}</span>
                 <span class="arrangement">{{ row.arrangement }}</span>
               </div>
