@@ -1,0 +1,127 @@
+@if (song(); as song) {
+  <div class="page">
+    <header class="top">
+      <a routerLink="/" class="back">
+        <ui-icon name="arrow-left" />
+        <ng-container i18n="@@editor.back">Library</ng-container>
+      </a>
+      <div class="title-row">
+        <div class="title">
+          <p class="mode" i18n="@@viewer.mode">Reading mode</p>
+          <h1 tabindex="-1" id="page-title">{{ song.title }}</h1>
+          @if (song.artist) {
+            <p class="artist">{{ song.artist }}</p>
+          }
+        </div>
+        <a uiButton small [routerLink]="['/songs', song.id]">
+          <ui-icon name="edit" /> <ng-container i18n="@@viewer.edit">Edit song</ng-container>
+        </a>
+      </div>
+      <ui-segmented
+        class="notation"
+        [label]="notationLabel"
+        [options]="notations"
+        [value]="notation()"
+        (valueChange)="notation.set($event)"
+      />
+    </header>
+
+    <ui-card>
+      <section class="tempo" aria-labelledby="tempo-heading">
+        <h2 id="tempo-heading" class="tempo-heading" i18n="@@viewer.tempoHeading">Tempo</h2>
+        <p class="suggested" i18n="@@viewer.suggested">
+          Suggested tempo: {{ tempo.suggested() }} BPM
+        </p>
+        <p class="current" aria-live="polite">
+          @if (tempo.adjusted()) {
+            <ng-container i18n="@@viewer.practicing"
+              >You are playing at {{ tempo.current() }} BPM ({{ tempo.percent() }}% of the suggested
+              tempo). The song keeps its tempo.</ng-container
+            >
+          } @else {
+            <ng-container i18n="@@viewer.atSuggested"
+              >You are playing at the suggested tempo.</ng-container
+            >
+          }
+        </p>
+        <div class="speeds" role="group" aria-labelledby="speeds-label">
+          <span id="speeds-label" class="ui-label" i18n="@@viewer.speeds">Practice speed</span>
+          @for (speed of speeds; track speed) {
+            <button
+              uiButton
+              small
+              type="button"
+              [attr.aria-pressed]="speedPressed(speed)"
+              (click)="setSpeed(speed)"
+            >
+              {{ speedLabel(speed) }}
+            </button>
+          }
+          @if (tempo.adjusted()) {
+            <button uiButton small variant="flat" type="button" (click)="resetTempo()">
+              <ng-container i18n="@@viewer.reset">Use suggested tempo</ng-container>
+            </button>
+          }
+        </div>
+        <p class="ui-hint" i18n="@@viewer.tempoHint">
+          Change the tempo in the bar below to practice slower or faster. The tempo is set in the
+          editor.
+        </p>
+      </section>
+    </ui-card>
+
+    @if (song.notes) {
+      <p class="notes">{{ song.notes }}</p>
+    }
+
+    @for (section of song.sections; track section.id; let sectionIndex = $index) {
+      <ui-card>
+        <section [attr.aria-labelledby]="headingId(section)">
+          <header class="section-header">
+            <h2 class="section-name" [id]="headingId(section)">{{ section.name }}</h2>
+            <p class="summary">{{ summary(section) }}</p>
+          </header>
+          <ol class="grid" role="list">
+            @for (measure of section.measures; track measure.id; let index = $index) {
+              <li
+                class="measure"
+                [class.playing]="playingSection() === sectionIndex && playingMeasure() === index"
+                [attr.aria-current]="
+                  playingSection() === sectionIndex && playingMeasure() === index ? 'true' : null
+                "
+              >
+                <span class="number" aria-hidden="true">{{ index + 1 }}</span>
+                <span class="visually-hidden">{{ measureLabel(section, index) }}</span>
+                <span class="slots" aria-hidden="true">
+                  @for (slot of measure.slots; track slot.id) {
+                    <span class="chord" [style.flex-grow]="slot.beats">{{
+                      slot.chord | chordLabel: section.key : notation()
+                    }}</span>
+                  } @empty {
+                    <span class="chord empty">–</span>
+                  }
+                </span>
+              </li>
+            }
+          </ol>
+          @if (section.measures.length === 0) {
+            <p class="notes" i18n="@@section.empty">This section has no measures yet.</p>
+          }
+        </section>
+      </ui-card>
+    }
+
+    <bc-transport-bar
+      [song]="song"
+      [bpm]="tempo.current()"
+      [beatsPerMeasure]="song.sections[0]?.beats ?? 4"
+      (bpmChange)="setTempo($event)"
+    />
+  </div>
+} @else if (notFound()) {
+  <div class="page">
+    <h1 i18n="@@editor.notFound.heading">Song not found</h1>
+    <p i18n="@@editor.notFound.body">It may have been deleted on this device.</p>
+    <a uiButton routerLink="/" i18n="@@editor.notFound.back">Back to the library</a>
+  </div>
+}

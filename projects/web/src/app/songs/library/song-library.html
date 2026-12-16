@@ -28,7 +28,7 @@
           <ui-card class="card">
             <article [attr.aria-labelledby]="'song-' + card.song.id">
               <h2 class="song-title" [id]="'song-' + card.song.id">
-                <a [routerLink]="['/songs', card.song.id]">{{ card.song.title }}</a>
+                <a [routerLink]="['/songs', card.song.id, 'view']">{{ card.song.title }}</a>
               </h2>
               @if (card.song.artist) {
                 <p class="artist">{{ card.song.artist }}</p>
@@ -46,6 +46,9 @@
                     <ng-container i18n="@@library.play">Play<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
                   }
                 </button>
+                <a uiButton small [routerLink]="['/songs', card.song.id, 'view']">
+                  <ui-icon name="text" /> <ng-container i18n="@@library.read">Read<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
+                </a>
                 <a uiButton small [routerLink]="['/songs', card.song.id]">
                   <ui-icon name="edit" /> <ng-container i18n="@@library.edit">Edit<span class="visually-hidden"> {{ card.song.title }}</span></ng-container>
                 </a>

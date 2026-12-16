@@ -19,6 +19,9 @@
           <button uiButton small type="button" (click)="openDetails()">
             <ui-icon name="edit" /> <ng-container i18n="@@editor.details">Details</ng-container>
           </button>
+          <a uiButton small [routerLink]="['/songs', song.id, 'view']">
+            <ui-icon name="play" /> <ng-container i18n="@@editor.readingMode">Reading mode</ng-container>
+          </a>
         </div>
       </div>
       <div class="controls">

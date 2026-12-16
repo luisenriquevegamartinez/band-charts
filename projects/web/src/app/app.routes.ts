@@ -7,6 +7,11 @@ export const routes: Routes = [
     loadComponent: () => import('./songs/library/song-library').then((m) => m.SongLibrary),
   },
   {
+    path: 'songs/:id/view',
+    title: $localize`:@@route.viewer.title:Reading mode | Band Charts`,
+    loadComponent: () => import('./song-viewer/song-viewer').then((m) => m.SongViewer),
+  },
+  {
     path: 'songs/:id',
     title: $localize`:@@route.editor.title:Chart editor | Band Charts`,
     loadComponent: () => import('./chart-editor/chart-editor').then((m) => m.ChartEditor),
