@@ -9,7 +9,7 @@ function pattern(text: string, subdivision: 2 | 4 = 2): RhythmPattern {
 }
 
 describe('RhythmStrip', () => {
-  function render(rhythm: RhythmPattern, instrument: 'guitar' | 'piano', beats = 4) {
+  function render(rhythm: RhythmPattern, instrument: 'guitar' | 'piano' | 'bass', beats = 4) {
     const fixture = TestBed.createComponent(RhythmStrip);
     fixture.componentRef.setInput('pattern', rhythm);
     fixture.componentRef.setInput('instrument', instrument);
@@ -31,11 +31,27 @@ describe('RhythmStrip', () => {
     );
   });
 
-  it('draws slashes for piano and marks accents', () => {
-    const { element, symbols } = render(pattern('x-X-'), 'piano', 2);
+  it('draws slashes for bass and marks accents', () => {
+    const { element, symbols } = render(pattern('x-X-'), 'bass', 2);
     expect(symbols).toBe('/·/·');
+    expect(element.querySelectorAll('.row').length).toBe(1);
     expect(element.querySelectorAll('.accent').length).toBe(1);
     expect(element.querySelector('.visually-hidden')?.textContent).toContain('hit accented');
+  });
+
+  it('draws piano as two rows: chords on top, bass on beats 1 and 3 below', () => {
+    const { element } = render(pattern('D-DU-UDU'), 'piano');
+    const rows = [...element.querySelectorAll('.row')];
+    expect(rows.length).toBe(2);
+    const symbolsOf = (row: Element) =>
+      [...row.querySelectorAll('.symbol')].map((node) => node.textContent?.trim()).join('');
+    expect(symbolsOf(rows[0])).toBe('/·//·///');
+    expect(symbolsOf(rows[1])).toBe('/···/···');
+    expect(rows[0].querySelectorAll('.count').length).toBe(0);
+    expect(rows[1].querySelectorAll('.count').length).toBe(8);
+    expect(element.querySelector('.visually-hidden')?.textContent).toContain(
+      'Left hand: bass on beats 1, 3',
+    );
   });
 
   it('counts sixteenths as 1 e & a', () => {

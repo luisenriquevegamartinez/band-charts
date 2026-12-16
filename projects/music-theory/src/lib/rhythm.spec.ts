@@ -1,6 +1,7 @@
 import { createSong } from './song';
 import { buildTimeline } from './timeline';
 import {
+  bassBeats,
   formatRhythm,
   isRhythmPattern,
   parseRhythm,
@@ -113,5 +114,16 @@ describe('timeline', () => {
     const withRhythm = { ...song, sections: [{ ...song.sections[0], rhythm }] };
     expect(buildTimeline(withRhythm).events.every((event) => event.rhythm === rhythm)).toBe(true);
     expect(buildTimeline(song).events.every((event) => event.rhythm === undefined)).toBe(true);
+  });
+});
+
+describe('bassBeats', () => {
+  it('plays on beats 1 and 3 of a 4/4 measure', () => {
+    expect(bassBeats(4)).toEqual([0, 2]);
+  });
+
+  it('always plays on the chord start, then on odd-numbered beats', () => {
+    expect(bassBeats(2, 1)).toEqual([0, 1]);
+    expect(bassBeats(3)).toEqual([0, 2]);
   });
 });

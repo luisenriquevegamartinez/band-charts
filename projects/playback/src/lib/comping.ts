@@ -1,4 +1,4 @@
-import { CompingPattern, RhythmPattern, rhythmHits, StrumDirection } from '@band-charts/music-theory';
+import { CompingPattern, bassBeats, RhythmPattern, rhythmHits, StrumDirection } from '@band-charts/music-theory';
 
 export type Hit =
   | { readonly part: 'bass'; readonly at: number; readonly length: number; readonly velocity: number; /** Semitones above the bass note. */ readonly interval: number }
@@ -56,11 +56,9 @@ export function compingHits(pattern: CompingPattern, beats: number, beatInMeasur
  */
 export function rhythmComping(pattern: RhythmPattern, beats: number, beatInMeasure: number): Hit[] {
   const hits: Hit[] = [];
-  for (let beat = 0; beat < beats; beat++) {
+  for (const beat of bassBeats(beats, beatInMeasure)) {
     const absolute = beatInMeasure + beat;
-    if (beat === 0 || absolute % 2 === 0) {
-      hits.push({ part: 'bass', at: beat, length: Math.min(2, beats - beat), interval: 0, velocity: absolute === 0 ? 0.85 : 0.7 });
-    }
+    hits.push({ part: 'bass', at: beat, length: Math.min(2, beats - beat), interval: 0, velocity: absolute === 0 ? 0.85 : 0.7 });
   }
   for (const hit of rhythmHits(pattern, beats, beatInMeasure)) {
     hits.push({

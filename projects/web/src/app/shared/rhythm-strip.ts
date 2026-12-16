@@ -1,11 +1,19 @@
 import { Component, computed, input } from '@angular/core';
 import {
+  bassBeats,
   RhythmPattern,
   rhythmForMeasure,
   RhythmStep,
   strumDirection,
 } from '@band-charts/music-theory';
 import { Instrument } from '@band-charts/playback';
+
+interface StripRow {
+  /** Short visible label, only for piano's two hands. */
+  readonly label: string;
+  readonly beats: StripStep[][];
+  readonly showCounts: boolean;
+}
 
 interface StripStep {
   readonly symbol: string;
@@ -27,30 +35,58 @@ const COUNTS: Record<number, readonly string[]> = {
 
 /**
  * One measure of a rhythm pattern, drawn for the player's instrument: guitar
- * as strum arrows (↓ ↑), piano and bass as rhythm slashes. Accents are bold
+ * as strum arrows (↓ ↑), bass as rhythm slashes, and piano as two rows on the
+ * same grid: right-hand chords on top, left-hand bass below. Accents are bold
  * with a ">" mark. Screen readers get the same pattern in words.
  */
 @Component({
   selector: 'bc-rhythm-strip',
   template: `
     <p class="visually-hidden">{{ spoken() }}</p>
-    <div class="strip" aria-hidden="true">
-      @for (beat of beats(); track $index) {
-        <span class="beat">
-          @for (step of beat; track $index) {
-            <span class="step" [class.accent]="step.accent" [class.rest]="step.rest">
-              <span class="mark">{{ step.accent ? '>' : '' }}</span>
-              <span class="symbol">{{ step.symbol }}</span>
-              <span class="count">{{ step.count }}</span>
-            </span>
+    <div class="rows" aria-hidden="true">
+      @for (row of rows(); track $index) {
+        <div class="row">
+          @if (row.label) {
+            <span class="hand">{{ row.label }}</span>
           }
-        </span>
+          <div class="strip">
+            @for (beat of row.beats; track $index) {
+              <span class="beat">
+                @for (step of beat; track $index) {
+                  <span class="step" [class.accent]="step.accent" [class.rest]="step.rest">
+                    <span class="mark">{{ step.accent ? '>' : '' }}</span>
+                    <span class="symbol">{{ step.symbol }}</span>
+                    @if (row.showCounts) {
+                      <span class="count">{{ step.count }}</span>
+                    }
+                  </span>
+                }
+              </span>
+            }
+          </div>
+        </div>
       }
     </div>
   `,
   styles: `
     :host {
       display: block;
+    }
+    .rows {
+      display: grid;
+      gap: var(--ui-space-1);
+    }
+    .row {
+      display: flex;
+      align-items: end;
+      gap: var(--ui-space-2);
+    }
+    .hand {
+      min-inline-size: 2.25rem;
+      padding-block-end: 0.2rem;
+      color: var(--ui-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
     }
     .strip {
       display: flex;
@@ -99,7 +135,7 @@ export class RhythmStrip {
 
   private readonly steps = computed(() => rhythmForMeasure(this.pattern(), this.beatsPerMeasure()));
 
-  protected readonly beats = computed<StripStep[][]>(() => {
+  private readonly chordBeats = computed<StripStep[][]>(() => {
     const subdivision = this.pattern().subdivision;
     const guitar = this.instrument() === 'guitar';
     const counts = COUNTS[subdivision];
@@ -117,13 +153,51 @@ export class RhythmStrip {
     return beats;
   });
 
+  /** Piano left hand: one bass note on the bass beats, rests elsewhere. */
+  private readonly bassRow = computed<StripStep[][]>(() => {
+    const bass = new Set(bassBeats(this.beatsPerMeasure()));
+    return this.chordBeats().map((beat, beatIndex) =>
+      beat.map((step, position) => {
+        const plays = position === 0 && bass.has(beatIndex);
+        return { symbol: plays ? '/' : '·', accent: false, rest: !plays, count: step.count };
+      }),
+    );
+  });
+
+  protected readonly rows = computed<StripRow[]>(() => {
+    if (this.instrument() !== 'piano') {
+      return [{ label: '', beats: this.chordBeats(), showCounts: true }];
+    }
+    return [
+      {
+        label: $localize`:@@rhythm.hand.rightShort:R.H.`,
+        beats: this.chordBeats(),
+        showCounts: false,
+      },
+      {
+        label: $localize`:@@rhythm.hand.leftShort:L.H.`,
+        beats: this.bassRow(),
+        showCounts: true,
+      },
+    ];
+  });
+
   protected readonly spoken = computed(() => {
-    const guitar = this.instrument() === 'guitar';
-    const words = this.steps().map((step, index) => spokenStep(step, index, guitar));
-    const prefix = guitar
-      ? $localize`:@@rhythm.spoken.strum:Strum pattern`
-      : $localize`:@@rhythm.spoken.rhythm:Rhythm pattern`;
-    return `${prefix}: ${words.join(', ')}`;
+    const instrument = this.instrument();
+    const guitar = instrument === 'guitar';
+    const words = this.steps()
+      .map((step, index) => spokenStep(step, index, guitar))
+      .join(', ');
+    if (guitar) return `${$localize`:@@rhythm.spoken.strum:Strum pattern`}: ${words}`;
+    if (instrument !== 'piano')
+      return `${$localize`:@@rhythm.spoken.rhythm:Rhythm pattern`}: ${words}`;
+    const beats = bassBeats(this.beatsPerMeasure())
+      .map((beat) => beat + 1)
+      .join(', ');
+    return (
+      `${$localize`:@@rhythm.spoken.rightHand:Right hand`}: ${words}. ` +
+      $localize`:@@rhythm.spoken.leftHand:Left hand: bass on beats ${beats}:BEATS:`
+    );
   });
 }
 

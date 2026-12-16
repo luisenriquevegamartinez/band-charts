@@ -138,6 +138,6 @@ describe('SongViewer', () => {
     player.setInstrument('piano');
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(symbols()).toBe('/·//·///');
+    expect(symbols()).toBe('/·//·///' + '/···/···');
   });
 });
