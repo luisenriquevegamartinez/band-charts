@@ -68,8 +68,20 @@ h1:focus {
   color: var(--ui-muted);
 }
 
-.notation {
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-4);
+}
+
+.notation,
+.instrument {
+  flex: 1 1 18rem;
   max-inline-size: 32rem;
+}
+
+.rhythm {
+  margin-block-end: var(--ui-space-3);
 }
 
 .tempo {

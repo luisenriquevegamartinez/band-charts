@@ -1,6 +1,7 @@
 import type { ArrangementEntry } from './arrangement';
 import { Chord, transposeChord } from './chord';
 import { Key, transposeKey } from './key';
+import type { RhythmPattern } from './rhythm';
 import { StyleId } from './styles';
 
 export type BeatsPerMeasure = 2 | 3 | 4 | 6;
@@ -33,6 +34,8 @@ export interface Section {
   readonly style: StyleId;
   readonly beats: BeatsPerMeasure;
   readonly measures: readonly Measure[];
+  /** How the chords are played (strum or rhythm pattern). Undefined means the style's default accompaniment. */
+  readonly rhythm?: RhythmPattern;
 }
 
 export interface Song {

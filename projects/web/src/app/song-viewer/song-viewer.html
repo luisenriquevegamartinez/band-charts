@@ -17,13 +17,22 @@
           <ui-icon name="edit" /> <ng-container i18n="@@viewer.edit">Edit song</ng-container>
         </a>
       </div>
-      <ui-segmented
-        class="notation"
-        [label]="notationLabel"
-        [options]="notations"
-        [value]="notation()"
-        (valueChange)="notation.set($event)"
-      />
+      <div class="controls">
+        <ui-segmented
+          class="notation"
+          [label]="notationLabel"
+          [options]="notations"
+          [value]="notation()"
+          (valueChange)="notation.set($event)"
+        />
+        <ui-segmented
+          class="instrument"
+          [label]="instrumentLabel"
+          [options]="instruments"
+          [value]="player.instrument()"
+          (valueChange)="player.setInstrument($event)"
+        />
+      </div>
     </header>
 
     <ui-card>
@@ -81,6 +90,14 @@
             <h2 class="section-name" [id]="headingId(section)">{{ section.name }}</h2>
             <p class="summary">{{ summary(section) }}</p>
           </header>
+          @if (section.rhythm; as rhythm) {
+            <bc-rhythm-strip
+              class="rhythm"
+              [pattern]="rhythm"
+              [beatsPerMeasure]="section.beats"
+              [instrument]="player.instrument()"
+            />
+          }
           <ol class="grid" role="list">
             @for (measure of section.measures; track measure.id; let index = $index) {
               <li

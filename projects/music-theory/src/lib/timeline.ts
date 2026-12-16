@@ -1,5 +1,6 @@
 import { effectiveArrangement } from './arrangement';
 import { Chord } from './chord';
+import { RhythmPattern } from './rhythm';
 import { Song } from './song';
 import { CompingPattern, harmonyStyle } from './styles';
 
@@ -15,6 +16,8 @@ export interface TimelineEvent {
   readonly measureStartBeat: number;
   readonly measureBeats: number;
   readonly comping: CompingPattern;
+  /** The section's rhythm pattern, when it has one; it replaces the style's comping for chords. */
+  readonly rhythm?: RhythmPattern;
 }
 
 export interface TimelineMeasure {
@@ -65,7 +68,7 @@ export function buildTimeline(song: Song, onlySectionIndex?: number): Timeline {
     const comping = harmonyStyle(section.style).comping;
     for (let pass = 1; pass <= step.repeat; pass++) {
       section.measures.forEach((measure, measureIndex) => {
-        const base = { sectionIndex: step.sectionIndex, measureIndex, measureStartBeat: beat, measureBeats: measure.beats, comping };
+        const base = { sectionIndex: step.sectionIndex, measureIndex, measureStartBeat: beat, measureBeats: measure.beats, comping, rhythm: section.rhythm };
         measures.push({ sectionIndex: step.sectionIndex, measureIndex, startBeat: beat, beats: measure.beats, arrangementIndex: step.arrangementIndex, pass });
         if (measure.slots.length === 0) events.push({ ...base, startBeat: beat, beats: measure.beats });
         let slotBeat = beat;

@@ -265,7 +265,7 @@ export class ChartEditorState {
     this.cursor.set({ sectionId: section.id, measureIndex: 0 });
   }
 
-  updateSectionFields(sectionId: string, fields: Partial<Pick<Section, 'name' | 'key' | 'style'>>): void {
+  updateSectionFields(sectionId: string, fields: Partial<Pick<Section, 'name' | 'key' | 'style' | 'rhythm'>>): void {
     this.updateSection(sectionId, (s) => ({ ...s, ...fields }));
   }
 

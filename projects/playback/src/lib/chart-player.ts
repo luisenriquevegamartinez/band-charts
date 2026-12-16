@@ -1,6 +1,6 @@
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import { buildTimeline, Song, Timeline, TimelineMeasure } from '@band-charts/music-theory';
-import { compingHits } from './comping';
+import { compingHits, rhythmComping } from './comping';
 import { Instrument, Synth, Voice } from './synth';
 import { guitarVoicing, voiceChord } from './voicing';
 
@@ -226,7 +226,9 @@ function scheduleNotes(timeline: Timeline, instrument: Instrument): ScheduledNot
     const voicing = voiceChord(event.chord);
     const strings = guitarVoicing(voicing);
 
-    for (const hit of compingHits(event.comping, event.beats, event.startBeat - event.measureStartBeat)) {
+    const beatInMeasure = event.startBeat - event.measureStartBeat;
+    const hits = event.rhythm ? rhythmComping(event.rhythm, event.beats, beatInMeasure) : compingHits(event.comping, event.beats, beatInMeasure);
+    for (const hit of hits) {
       if (hit.at >= event.beats) continue;
       const beat = event.startBeat + hit.at;
       const length = Math.min(hit.length, event.beats - hit.at);
@@ -242,7 +244,11 @@ function scheduleNotes(timeline: Timeline, instrument: Instrument): ScheduledNot
           break;
         case 'guitar':
           if (hit.part === 'bass') push(beat, length, strings[0] + hit.interval, 'guitar', hit.velocity * 0.8);
-          else if (hit.part === 'chord') strings.forEach((midi, index) => push(beat, length, midi, 'guitar', hit.velocity, index * STRUM_SECONDS));
+          else if (hit.part === 'chord') {
+            // An up-strum hits the high strings first.
+            const up = hit.direction === 'up';
+            strings.forEach((midi, index) => push(beat, length, midi, 'guitar', hit.velocity, (up ? strings.length - 1 - index : index) * STRUM_SECONDS));
+          }
           else push(beat, length, arpeggioNote(strings, hit.tone), 'guitar', hit.velocity);
           break;
       }

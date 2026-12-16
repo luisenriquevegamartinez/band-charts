@@ -1,4 +1,4 @@
-import { randomId, Song } from '@band-charts/music-theory';
+import { isRhythmPattern, randomId, Song } from '@band-charts/music-theory';
 import { isSetlist, Setlist } from '../../setlists/data/setlist.model';
 
 /**
@@ -31,6 +31,7 @@ export function isSong(value: unknown): value is Song {
         typeof section?.id === 'string' &&
         typeof section.key?.tonic === 'number' &&
         Array.isArray(section.measures) &&
+        (section.rhythm === undefined || isRhythmPattern(section.rhythm)) &&
         section.measures.every((measure: unknown) => Array.isArray((measure as { slots?: unknown } | null)?.slots)),
     ) &&
     (song.arrangement === undefined || Array.isArray(song.arrangement))

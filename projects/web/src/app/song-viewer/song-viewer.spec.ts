@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { createMeasure, createSong, parseChord, Song } from '@band-charts/music-theory';
+import {
+  createMeasure,
+  createSong,
+  parseChord,
+  RHYTHM_PRESETS,
+  Song,
+} from '@band-charts/music-theory';
 import { ChartPlayer } from '@band-charts/playback';
 import { SongRepository } from '../songs/data/song-repository';
 import { SongStore } from '../songs/data/song-store';
@@ -28,7 +34,13 @@ function testSong(): Song {
     ...base,
     id: 'song-1',
     bpm: 120,
-    sections: [{ ...section, measures: chords.map((chord) => createMeasure(4, [chord])) }],
+    sections: [
+      {
+        ...section,
+        rhythm: RHYTHM_PRESETS[0].pattern,
+        measures: chords.map((chord) => createMeasure(4, [chord])),
+      },
+    ],
   };
 }
 
@@ -108,5 +120,24 @@ describe('SongViewer', () => {
     expect(TestBed.inject(ChartPlayer).bpm()).toBe(90);
     expect(TestBed.inject(SongStore).find('song-1')?.bpm).toBe(120);
     expect(repository.saves).toBe(0);
+  });
+
+  it('shows the section rhythm for the instrument the reader picks', async () => {
+    const { fixture, element } = await render();
+    const player = TestBed.inject(ChartPlayer);
+    const symbols = () =>
+      [...element.querySelectorAll('bc-rhythm-strip .symbol')]
+        .map((node) => node.textContent?.trim())
+        .join('');
+
+    player.setInstrument('guitar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(symbols()).toBe('↓·↓↑·↑↓↑');
+
+    player.setInstrument('piano');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(symbols()).toBe('/·//·///');
   });
 });
